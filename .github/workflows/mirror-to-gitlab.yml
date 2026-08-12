@@ -1,0 +1,95 @@
+name: Flutter Android Build
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      build_type:
+        description: 'Build type'
+        required: true
+        default: 'both'
+        type: choice
+        options:
+          - apk
+          - appbundle
+          - both
+
+# Mandated permission to allow the workflow to create a release
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Setup Gradle Cache
+        uses: gradle/actions/setup-gradle@v3
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Decode Keystore
+        run: |
+          echo "${{ secrets.KEYSTORE_BASE64 }}" | tr -d '\n' | base64 --decode > android/app/upload-keystore.jks
+
+      - name: Create key.properties
+        run: |
+          echo "storePassword=${{ secrets.KEY_STORE_PASSWORD }}" > android/key.properties
+          echo "keyPassword=${{ secrets.KEY_PASSWORD }}" >> android/key.properties
+          echo "keyAlias=${{ secrets.KEY_ALIAS }}" >> android/key.properties
+          echo "storeFile=upload-keystore.jks" >> android/key.properties
+
+      - name: Flutter Clean & Get
+        run: flutter clean && flutter pub get
+
+      - name: Build APK
+        if: ${{ github.event_name == 'push' || inputs.build_type == 'apk' || inputs.build_type == 'both' }}
+        run: |
+          flutter build apk --release --obfuscate --split-debug-info=build/debug-info
+
+      - name: Build App Bundle
+        if: ${{ github.event_name == 'push' || inputs.build_type == 'appbundle' || inputs.build_type == 'both' }}
+        run: |
+          flutter build appbundle --release --obfuscate --split-debug-info=build/debug-info
+
+      - name: Create GitHub Release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # 1. Define a unique tag name using the unique run number
+          TAG_NAME="v1.0.${{ github.run_number }}"
+          
+          # 2. Collect files that actually exist (depends on conditional builds)
+          FILES=""
+          
+          if [ -f "build/app/outputs/flutter-apk/app-release.apk" ]; then
+            FILES="$FILES build/app/outputs/flutter-apk/app-release.apk"
+          fi
+          
+          if [ -f "build/app/outputs/bundle/release/app-release.aab" ]; then
+            FILES="$FILES build/app/outputs/bundle/release/app-release.aab"
+          fi
+          
+          if [ -d "build/debug-info" ]; then
+            # Zip the debug symbols directory so it can be uploaded as a single asset
+            zip -r debug-symbols.zip build/debug-info/
+            FILES="$FILES debug-symbols.zip"
+          fi
+          
+          # 3. Create the release and upload assets simultaneously
+          gh release create "$TAG_NAME" \
+            --title "Release $TAG_NAME" \
+            --notes "Automated build from commit: ${{ github.sha }}" \
+            $FILES
