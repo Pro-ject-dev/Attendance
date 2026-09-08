@@ -227,7 +227,7 @@ class HomeController extends GetxController {
 
   scanCode(String code) async {
     print("${code.toString()}--------------> can ...");
-    var dto = {"roll_number": code};
+    var dto = {"roll_number": code,"event_name":"Gokulashtami","scanned_by":await StorageManager.instance!.getStringValue(StorageManager.user)};
     try{
     isLodingData.value= true;
     dynamic _resp = await Get.find<VenderService>().markAttendance(dto);
@@ -271,7 +271,7 @@ catch(e){
 
     if (result) {
       await StorageManager.instance!.saveStringValue(
-        StorageManager.accToken,
+        StorageManager.user,
         "",
       );
       await StorageManager.instance!.saveStringValue(StorageManager.role, "");
@@ -283,7 +283,7 @@ catch(e){
         position: SnackPosition.TOP,
         icon: Icon(LucideIcons.ban, color: AppColors.white),
       );
-      Future.delayed(Durations.medium2, () {
+      Future.delayed(Duration(seconds: 1), () {
         Get.offAndToNamed(AppRoutes.initial);
       });
     }

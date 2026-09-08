@@ -22,7 +22,7 @@ subprojects {
         if (androidExtension != null && plugins.hasPlugin("com.android.library")) {
             val android = androidExtension as com.android.build.gradle.LibraryExtension
             if (android.namespace == null) {
-                android.namespace = "com.amrita.swagatham"
+                android.namespace = "com.amrita.attendance"
             }
         }
     }

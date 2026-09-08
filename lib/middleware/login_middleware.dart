@@ -12,7 +12,7 @@ class LoginMiddleware extends GetMiddleware {
   @override
   RouteSettings? redirect(String? route) {
      if (StorageManager.instance!.getStringValue(
-          StorageManager.accToken,
+          StorageManager.user,
         ) !=
         null) {
     

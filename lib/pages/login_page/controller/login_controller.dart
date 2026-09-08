@@ -42,40 +42,33 @@ class Logincontroller extends GetxController {
         );
         return;
       }
-    Get.toNamed(AppRoutes.homePage);
 
-    }}
 
-    //var dto = {"login_name": username.text, "password": password.text};
-
-  //   dynamic _resp = await Get.find<VenderService>().login(dto);
-  //   print(_resp);
-  //   if (_resp["success"]) {
-  //     await StorageManager.instance!.saveStringValue(
-  //       StorageManager.accToken,
-  //       _resp["Token"],
-  //     );
-  //     await StorageManager.instance!.saveStringValue(
-  //       StorageManager.user,
-  //       _resp['user']['username'],
-  //     );
-  //     await StorageManager.instance!.saveStringValue(
-  //       StorageManager.role,
-  //       _resp['role']['role'],
-  //     );
-  //     username.clear();
-  //     password.clear();
-  //     Get.offAndToNamed(AppRoutes.homePage);
-  //   }
-  //   else{
-  //      getSankBar(
-  //         title: "Error",
-  //         message: _resp['message'],
-  //         position: SnackPosition.TOP,
-  //         icon: Icon(LucideIcons.ban, color: AppColors.white),
-  //       );
-  //   }
   
+
+    var dto = {"usr": username.text, "pwd": password.text};
+
+    dynamic _resp = await Get.find<VenderService>().login(dto);
+    print(_resp);
+    if (_resp["message"]["success"]) {
+    
+      await StorageManager.instance!.saveStringValue(
+        StorageManager.user,
+        _resp['message']['user']['email'].toString(),
+      );
+      username.clear();
+      password.clear();
+      Get.offAndToNamed(AppRoutes.homePage);
+    }
+    else{
+       getSankBar(
+          title: "Error",
+          message: _resp['message']['message'],
+          position: SnackPosition.TOP,
+          icon: Icon(LucideIcons.ban, color: AppColors.white),
+        );
+    }
+    }}
 
   changeObscure() {
     obscurePassword.value = !obscurePassword.value;

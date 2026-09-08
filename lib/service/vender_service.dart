@@ -10,7 +10,7 @@ class VenderService {
   }
 
   login(dto) async {
-    Response res = await http!.post('login', data: dto);
+    Response res = await http!.post('campus.api.api.campus_login', data: dto);
 
     return fromJson(res.data);
   }

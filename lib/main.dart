@@ -43,7 +43,7 @@ class MyApp extends StatelessWidget {
           debugShowCheckedModeBanner: false,
           theme: ThemeData(textTheme: GoogleFonts.robotoTextTheme()),
 
-          title: 'Swagatham',
+          title: 'Amrita Attendance',
           initialRoute: AppRoutes.initial,
           getPages: AppRoutes.routes,
         );
